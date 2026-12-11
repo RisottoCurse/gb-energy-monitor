@@ -1,0 +1,19 @@
+resources:
+  jobs:
+    Daily_GB_Generation_Ingestion:
+      name: Daily GB Generation Ingestion
+      schedule:
+        quartz_cron_expression: 46 0 7 * * ?
+        timezone_id: Europe/London
+        pause_status: UNPAUSED
+      tasks:
+        - task_key: daily_gb_generation_ingestion
+          notebook_task:
+            notebook_path: /Workspace/Users/madhu.ashutosh@gmail.com/explore_generation_api
+            base_parameters:
+              load_date: previous_utc_day
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
+      parent_path: /Workspace/Users/madhu.ashutosh@gmail.com
