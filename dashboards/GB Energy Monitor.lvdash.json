@@ -1,0 +1,262 @@
+{
+  "datasets": [
+    {
+      "name": "dc22a382",
+      "displayName": "Half-hourly renewables",
+      "queryLines": [
+        "with half_hourly as (\n",
+        "    select \n",
+        "        interval_start_utc,\n",
+        "        max(case when fuel = 'wind' then share end) as wind_pct,\n",
+        "        max(case when fuel = 'solar' then share end) as solar_pct,\n",
+        "        max(case when fuel = 'hydro' then share end) as hydro_pct,\n",
+        "        max(case when fuel = 'nuclear' then share end) as nuclear_pct,\n",
+        "        max(case when fuel = 'gas' then share end) as gas_pct,\n",
+        "        max(case when fuel = 'coal' then share end) as coal_pct,\n",
+        "        max(case when fuel = 'biomass' then share end) as biomass_pct,\n",
+        "        max(case when fuel = 'other' then share end) as other_pct,\n",
+        "        max(case when fuel = 'imports' then share end) as imports_pct\n",
+        "    from silver_generation_mix\n",
+        "    group by interval_start_utc\n",
+        ")\n",
+        "\n",
+        "select \n",
+        "    interval_start_utc,\n",
+        "    wind_pct,\n",
+        "    solar_pct,\n",
+        "    hydro_pct,\n",
+        "    nuclear_pct,\n",
+        "    gas_pct,\n",
+        "    coal_pct,\n",
+        "    biomass_pct,\n",
+        "    other_pct,\n",
+        "    imports_pct\n",
+        "from half_hourly\n",
+        "order by interval_start_utc"
+      ],
+      "catalog": "workspace",
+      "schema": "default"
+    },
+    {
+      "name": "fdfb51e6",
+      "displayName": "silver_generation_mix",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.default.silver_generation_mix",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    }
+  ],
+  "pages": [
+    {
+      "name": "edd3a328",
+      "displayName": "Untitled page",
+      "layout": [
+        {
+          "widget": {
+            "name": "dc9677aa",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "dc22a382",
+                  "fields": [
+                    {
+                      "name": "hourly(interval_start_utc)",
+                      "expression": "DATE_TRUNC(\"HOUR\", `interval_start_utc`)"
+                    },
+                    {
+                      "name": "sum(solar_pct)",
+                      "expression": "SUM(`solar_pct`)"
+                    },
+                    {
+                      "name": "sum(wind_pct)",
+                      "expression": "SUM(`wind_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "hourly(interval_start_utc)",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "fields": [
+                    {
+                      "fieldName": "sum(solar_pct)"
+                    },
+                    {
+                      "fieldName": "sum(wind_pct)"
+                    }
+                  ]
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "average-percentage-total-wind-solar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "fdfb51e6",
+                  "fields": [
+                    {
+                      "name": "sum(share)",
+                      "expression": "SUM(`share`)"
+                    },
+                    {
+                      "name": "fuel",
+                      "expression": "`fuel`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Percentage of Fuel Usage in GB",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "sum(share)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "fuel",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "9c82dbcf",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "fdfb51e6",
+                  "fields": [
+                    {
+                      "name": "fuel",
+                      "expression": "`fuel`"
+                    },
+                    {
+                      "name": "hourly(interval_start_utc)",
+                      "expression": "DATE_TRUNC(\"HOUR\", `interval_start_utc`)"
+                    },
+                    {
+                      "name": "sum(share)",
+                      "expression": "SUM(`share`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "hourly(interval_start_utc)",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(share)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "fuel",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
